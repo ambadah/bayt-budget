@@ -1,0 +1,150 @@
+rules_version = '2';
+
+// Household budget — two members share one household.
+//
+// Design notes:
+//  - Membership is proven by a members/{uid} document. A user may create their own
+//    membership only if their verified Google email is in the household's invitedEmails.
+//  - Every record that carries attribution ("by") must be stamped with the caller's own
+//    uid. You cannot write an entry as if it were your spouse.
+//  - The audit collection is append-only: no update, no delete, by anyone. That is what
+//    makes "who changed what" worth trusting.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // This project is shared with a retired app whose collections (`contacts`,
+    // `projects`) sit alongside ours. It previously ran on `allow read, write:
+    // if true` for every document — i.e. the whole database was world-writable.
+    // Deploying this file closes that. Those collections match no rule below,
+    // so they become unreachable; if that app is ever revived it will need its
+    // own `match` block added here.
+
+    // ── budget app ────────────────────────────────────────────────────────
+    match /households/{hid} {
+
+      function signedIn() {
+        return request.auth != null;
+      }
+
+      function myEmail() {
+        return request.auth.token.email.lower();
+      }
+
+      // Google accounts come back verified; don't trust an unverified email claim.
+      function emailVerified() {
+        return request.auth.token.email_verified == true;
+      }
+
+      function isMember() {
+        return signedIn() &&
+          exists(/databases/$(database)/documents/households/$(hid)/members/$(request.auth.uid));
+      }
+
+      function invited() {
+        return signedIn() && emailVerified() &&
+          myEmail() in get(/databases/$(database)/documents/households/$(hid)).data.invitedEmails;
+      }
+
+      function stampedByMe(data) {
+        return data.by == request.auth.uid;
+      }
+
+      // ── the household document ────────────────────────────────────────────
+      // You may create a household only if you put yourself on its invite list,
+      // so nobody can conjure a household that locks you in or squat on someone
+      // else's id (create fails if the document already exists).
+      allow get: if isMember() || invited();
+      allow create: if signedIn() && emailVerified()
+                    && myEmail() in request.resource.data.invitedEmails;
+      // Members manage the invite list from inside the app. Never let it empty
+      // out, or the household becomes unreachable for everyone.
+      allow update: if isMember()
+                    && request.resource.data.invitedEmails.size() > 0;
+      allow delete: if false;
+
+      // ── membership ────────────────────────────────────────────────────────
+      match /members/{uid} {
+        allow read: if isMember() || invited();
+        // Self-registration only, and only if you were invited.
+        allow create: if uid == request.auth.uid && invited()
+                      && request.resource.data.email == myEmail();
+        // You can rename yourself; you cannot rename your spouse.
+        allow update: if uid == request.auth.uid && isMember()
+                      && request.resource.data.email == resource.data.email;
+        // Any member may revoke another. Removing the membership alone is not
+        // enough — a revoked person whose email is still on invitedEmails will
+        // simply re-join on next load, so the app removes both together.
+        allow delete: if isMember();
+      }
+
+      // ── budget items (the recurring list) ─────────────────────────────────
+      // Shared and editable by either member; last write wins on a field.
+      match /items/{itemId} {
+        allow read: if isMember();
+        // Whoever touched it last must sign their own name to it.
+        allow create, update: if isMember()
+                              && request.resource.data.updatedBy == request.auth.uid;
+        allow delete: if isMember();
+      }
+
+      // ── receipt photos ────────────────────────────────────────────────────
+      // One document per photo, written once and never edited — the picture is
+      // what it is, and so is what was read off it. Deliberately outside
+      // months/: closing a month clears its entries, and the evidence for a
+      // purchase has to outlive the month it was spent in.
+      match /receipts/{rid} {
+        allow read: if isMember();
+        allow create: if isMember() && stampedByMe(request.resource.data);
+        allow update: if false;
+        // Deleted when a photo is abandoned before being filed, so the orphan
+        // does not sit there forever.
+        allow delete: if isMember();
+      }
+
+      // ── per-month data ────────────────────────────────────────────────────
+      match /months/{monthId} {
+        allow read: if isMember();
+        allow create, update: if isMember();
+        allow delete: if false;
+
+        // Money movements. Attribution is enforced on write and frozen afterwards.
+        match /entries/{id} {
+          allow read: if isMember();
+          allow create: if isMember() && stampedByMe(request.resource.data);
+          allow update: if isMember() && request.resource.data.by == resource.data.by;
+          allow delete: if isMember();
+        }
+
+        match /income/{id} {
+          allow read: if isMember();
+          allow create: if isMember() && stampedByMe(request.resource.data);
+          allow update: if isMember() && request.resource.data.by == resource.data.by;
+          allow delete: if isMember();
+        }
+
+        match /exchanges/{id} {
+          allow read: if isMember();
+          allow create: if isMember() && stampedByMe(request.resource.data);
+          allow update: if isMember() && request.resource.data.by == resource.data.by;
+          allow delete: if isMember();
+        }
+
+        // Append-only. This is the whole point of having a trail.
+        match /audit/{id} {
+          allow read: if isMember();
+          allow create: if isMember() && stampedByMe(request.resource.data);
+          allow update, delete: if false;
+        }
+      }
+
+      // ── closed months ─────────────────────────────────────────────────────
+      // Written once at close, then frozen so history cannot be rewritten.
+      match /history/{monthId} {
+        allow read: if isMember();
+        allow create: if isMember();
+        allow update, delete: if false;
+      }
+    }
+  }
+}

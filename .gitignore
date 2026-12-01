@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dev-dist/
+.env
+.env.local
+.firebase/
+.firebaserc
+.certs/
+worker/.dev.vars
+worker/.wrangler/
+*.log
+.DS_Store

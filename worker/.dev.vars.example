@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored) for `npm run dev` inside worker/.
+# In production this is set with `npx wrangler secret put ANTHROPIC_API_KEY`
+# instead, so the key never lands in a file at all.
+ANTHROPIC_API_KEY=sk-ant-...

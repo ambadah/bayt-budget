@@ -1,0 +1,19 @@
+name = "bayt-receipt"
+main = "index.js"
+compatibility_date = "2026-11-01"
+# The Anthropic SDK is built for Node; this is what lets it run on Workers.
+compatibility_flags = ["nodejs_compat"]
+
+# Not secrets — these are safe in version control.
+#   ALLOWED_EMAILS   who may spend the budget. Same addresses as
+#                    VITE_ALLOWED_EMAILS in the app's .env, comma separated.
+#   ALLOWED_ORIGINS  which pages may call this. Must include the deployed
+#                    origin; add your dev origin while testing on the phone.
+[vars]
+FIREBASE_PROJECT_ID = "your-project"
+ALLOWED_EMAILS = "you@gmail.com,her@gmail.com"
+ALLOWED_ORIGINS = "https://your-project.firebaseapp.com,https://your-project.web.app,http://localhost:5173"
+
+# The key itself is set out of band and never written to a file:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+# Locally it comes from .dev.vars (git-ignored) — see .dev.vars.example.
