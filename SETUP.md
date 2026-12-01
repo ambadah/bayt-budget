@@ -1,26 +1,31 @@
-# شغّله عند حالك
+# Setup
 
-هذا الملف مكتوب عشان **وكيل ذكاء اصطناعي** (Claude Code أو ChatGPT) يقرأه ويعمل
-الـ setup معك خطوة بخطوة. وإذا بدك تعمله بإيدك، هو مفهوم كما هو كمان.
+This file is written so an **AI agent** (Claude Code, ChatGPT) can read it and do
+the setup with you, step by step. It reads fine on its own if you would rather do
+it by hand.
 
-النسخة اللي بتشغّلها **نسختك**: مشروع Firebase تبعك، بياناتك عندك، ما إلها علاقة
-بأي نسخة تانية. ما في سيرفر مشترك وما في حساب بتشترك فيه مع حد.
+The instance you run is *yours*: your own Firebase project, your data, no
+connection to anyone else's copy. There is no shared server and no account you
+share with anyone.
 
-**الوقت:** ١٥–٢٠ دقيقة، أكثرها تنقير بمتصفح.
-**الكلفة:** صفر. كل اللي بينستعمل داخل الحد المجاني (Firebase Spark + Cloudflare).
+**Time:** 15–20 minutes, most of it clicking around a browser.
+**Cost:** nothing. All of it fits inside the free tiers (Firebase Spark +
+Cloudflare).
 
-### مين بيعمل setup ومين بس بينضمّ
+## Who needs this and who does not
 
-في فرق مهم، وبيوفّر عليك الدليل كله إذا كنت التاني:
+An important distinction that saves you this entire guide if you are the second
+kind of person:
 
-- **بيت جديد** — إنت وزوجتك/زوجك بدكم ميزانيتكم. اتبع هذا الملف كامل، والتاني
-  بينضمّ لنسختك بالخطوة الجاي.
-- **بتنضمّ لبيت موجود** — صاحب النسخة بيضيف إيميلك من داخل التطبيق
-  (إعدادات → مين يقدر يستخدم الميزانية)، وبعدها بتفتح الرابط اللي بيبعتلك إياه
-  وبتسجّل دخول بـ Google. **ما بتحتاج هذا الملف ولا مشروع Firebase ولا تنصيب شي.**
+- **Starting a new household** — you and your partner want your own budget.
+  Follow this whole file; the other person then joins your instance.
+- **Joining a household that already exists** — whoever runs it adds your email
+  from inside the app (**إعدادات → مين يقدر يستخدم الميزانية**, Settings → who can
+  use the budget). You then open the link they send you and sign in with Google.
+  **You need none of this file** — no Firebase project, no install, nothing.
 
-الأصحاب بياخدوا **نسخة مستقلة** مش حساب على نسختك: كل بيت ومشروع Firebase تبعه.
-ما في سيرفر مشترك، وما حد بيشوف أرقام حد.
+Friends get their **own independent copy**, not an account on yours: one Firebase
+project per household. No shared server, and nobody sees anybody's numbers.
 
 ---
 
@@ -33,16 +38,16 @@
 You are setting this app up on the user's machine. Read this section fully, then
 work through **Steps 1–8** below in order.
 
-**Reply to the user in the language they are speaking** (likely Arabic). Keep it
-short — one line per step, not a lecture.
+**Reply to the user in the language they are speaking.** Keep it short — one line
+per step, not a lecture.
 
 **Split of work.** Some steps need a browser and a Google login, so they are the
 user's to do; the rest is yours.
 
 | Marker | Who does it |
 |---|---|
-| 🧑 **إنت** | The user, in a browser. Tell them exactly what to click, then **stop and wait** for them to confirm or paste a value back. Do not guess the values. |
-| 🤖 **الوكيل** | You, in the terminal. Run it, read the output, fix what breaks. |
+| 🧑 **User** | The user, in a browser. Tell them exactly what to click, then **stop and wait** for them to confirm or paste a value back. Do not guess the values. |
+| 🤖 **Agent** | You, in the terminal. Run it, read the output, fix what breaks. |
 
 **Hard rules.**
 
@@ -68,29 +73,29 @@ Anything less is not done.
 
 ---
 
-## 1. Node 20 أو أحدث
+## 1. Node 20 or newer
 
-🤖 **الوكيل**
+🤖 **Agent**
 
 ```bash
 node -v
 ```
 
-لازم `v20` أو أعلى. إذا أقل أو الأمر مش موجود:
+Must be `v20` or above. If it is lower, or the command is missing:
 
 ```bash
-nvm install && nvm use      # يقرأ .nvmrc
+nvm install && nvm use      # reads .nvmrc
 ```
 
-> على بعض الأجهزة في نسخة Node قديمة متقدّمة بالـ `PATH` حتى بعد `nvm use`.
-> إذا `node -v` ضلّ يوري رقم قديم، شغّل `nvm use` بنفس الـ shell اللي رح تشغّل
-> فيه `npm run dev`، وما تعتمد على terminal تاني.
+> On some machines an older Node sits earlier in `PATH` even after `nvm use`. If
+> `node -v` keeps reporting an old version, run `nvm use` in the same shell you
+> will run `npm run dev` from — do not rely on a different terminal tab.
 
 ---
 
-## 2. التثبيت
+## 2. Install
 
-🤖 **الوكيل**
+🤖 **Agent**
 
 ```bash
 npm install
@@ -98,19 +103,23 @@ npm install
 
 ---
 
-## 3. مشروع Firebase
+## 3. Firebase project
 
-🧑 **إنت** — هذا بالمتصفح، الوكيل ما بيقدر يعمله.
+🧑 **User** — this is in a browser; the agent cannot do it.
 
-من [console.firebase.google.com](https://console.firebase.google.com):
+At [console.firebase.google.com](https://console.firebase.google.com):
 
-1. **Add project** → أي اسم (مثلاً `bayt-<اسمك>`) → **بلا** Google Analytics.
-2. **Build → Authentication** → Get started → Sign-in method → **Google** → Enable → Save.
-3. **Build → Firestore Database** → Create database → اختر **production mode** →
-   اختر أقرب location (ما بتنفع تتغيّر بعدين) → Enable.
-4. **⚙️ Project settings** → General → نزّل لـ *Your apps* → أيقونة الويب `</>` →
-   سجّل التطبيق بأي nickname → **بلا** Firebase Hosting الآن.
-5. من *SDK setup and configuration* اختار **Config**. رح تشوف شي هيك:
+1. **Add project** → any name (`bayt-<yourname>`, say) → **skip** Google
+   Analytics.
+2. **Build → Authentication** → Get started → Sign-in method → **Google** →
+   Enable → Save.
+3. **Build → Firestore Database** → Create database → choose **production
+   mode** → pick the nearest location (this cannot be changed later) → Enable.
+4. **⚙️ Project settings** → General → scroll to *Your apps* → the web icon
+   `</>` → register the app with any nickname → **do not** add Firebase Hosting
+   here.
+5. Under *SDK setup and configuration* choose **Config**. You will see something
+   like:
 
    ```js
    const firebaseConfig = {
@@ -121,25 +130,26 @@ npm install
    };
    ```
 
-**الصق هذا الكلام للوكيل كما هو.** الـ `apiKey` مش سرّ — بينزل مع صفحة الويب
-بطبيعته. الحماية من `firestore.rules` مش من إخفائه (شوف *الأمان* في
-[README](README.md)).
+**Paste that to the agent as-is.** The `apiKey` is not a secret — it ships in the
+browser bundle by design. The protection comes from `firestore.rules`, not from
+hiding it (see *Security* in [README.md](README.md#security)).
 
-🤖 **الوكيل:** استنى هذه القيم. إذا المستخدم لصق الـ config، خذ `apiKey`
-و `authDomain` و `projectId` و `appId` منه. إذا لصق صورة أو نص ناقص، اطلب الناقص
-بالاسم. لا تكمّل بقيم من عندك.
+🤖 **Agent:** wait for these values. If the user pastes the config, take
+`apiKey`, `authDomain`, `projectId`, and `appId` from it. If they paste a
+screenshot or something incomplete, ask for the missing field by name. Do not
+fill in anything yourself.
 
 ---
 
-## 4. ملف `.env`
+## 4. The `.env` file
 
-🤖 **الوكيل**
+🤖 **Agent**
 
 ```bash
 cp .env.example .env
 ```
 
-وبعدين املأه بالقيم من الخطوة ٣:
+Then fill it with the values from Step 3:
 
 ```
 VITE_FB_API_KEY=AIza...
@@ -151,126 +161,134 @@ VITE_ALLOWED_EMAILS=you@gmail.com,partner@gmail.com
 VITE_RECEIPT_URL=
 ```
 
-🧑 **إنت:** `VITE_ALLOWED_EMAILS` = إيميلات Google تبعك وتبع اللي رح تشاركه
-الميزانية، **بأحرف صغيرة**، مفصولة بفاصلة.
+🧑 **User:** `VITE_ALLOWED_EMAILS` is the Google addresses for you and whoever
+you are sharing the budget with — **lowercase**, comma separated.
 
-> **ليش هذا السطر مهم:** مشروع Firebase تبعك بيقبل تسجيل دخول من أي حساب Google
-> بالدنيا. اللي بيمنع الغريب من يقرأ بياناتك هو هذا السطر + القواعد. بلاه،
-> المستند بينشأ أول مرة بلا قائمة دعوات.
+> **Why that line matters:** your Firebase project accepts a sign-in from any
+> Google account on earth. What keeps a stranger from reading your data is this
+> line plus the rules. Without it, the household document is created with an
+> empty invite list.
 >
-> بيستعمل بس أول مرة بينشأ البيت. بعدها الدعوات من داخل التطبيق
-> (إعدادات → مين يقدر يستخدم الميزانية) — مش بإعادة بناء.
+> It is only used the first time the household is created. After that, invites
+> are managed inside the app (**إعدادات → مين يقدر يستخدم الميزانية**) — not by
+> rebuilding.
 
-`VITE_RECEIPT_URL` خلّيه فاضي. اختياري وبينتعامل معه بالخطوة ٨.
+Leave `VITE_RECEIPT_URL` empty. It is optional and handled in Step 8.
 
 ---
 
-## 5. نشر القواعد — ما تتجاهلها
+## 5. Deploy the rules — do not skip this
 
-🤖 **الوكيل**
+🤖 **Agent**
 
 ```bash
 cp .firebaserc.example .firebaserc
 ```
 
-وعدّل `default` لـ `projectId` تبع المستخدم. وبعدين:
+Change `default` to the user's `projectId`. Then:
 
 ```bash
-npx firebase login          # يفتح المتصفح
+npx firebase login          # opens a browser
 npx firebase use <projectId>
-npm run rules               # ينشر firestore.rules
+npm run rules               # deploys firestore.rules
 ```
 
-🧑 **إنت:** `firebase login` بيفتح المتصفح — سجّل بنفس حساب Google اللي أنشأت
-المشروع فيه.
+🧑 **User:** `firebase login` opens a browser — sign in with the same Google
+account you created the project with.
 
-> اخترنا production mode بالخطوة ٣، يعني Firestore هلأ بترفض كل شي. `npm run rules`
-> بيستبدل الافتراضي بقواعد المشروع. بدونه رح تسجّل دخول وتشوف شاشة فاضية مع
-> `permission-denied` بالـ console — والكود سليم.
+> We chose production mode in Step 3, which means Firestore currently denies
+> everything. `npm run rules` replaces that default with the project's rules.
+> Without it you will sign in successfully and see an empty screen with
+> `permission-denied` in the console — while the code is perfectly fine.
 
 ---
 
-## 6. شغّله
+## 6. Run it
 
-🤖 **الوكيل**
+🤖 **Agent**
 
 ```bash
-npm test         # اختبارات الحسابات — لازم كلها تنجح
+npm test         # the money math — all of it must pass
 npm run dev      # http://localhost:5173
 ```
 
-افتح الصفحة وتأكد: ما في أخطاء بالـ console، وزر تسجيل الدخول بـ Google ظاهر.
+Load the page and confirm: no errors in the console, and the Google sign-in
+button is visible.
 
-🧑 **إنت:** سجّل دخول بـ Google → ضيف بند واحد → سجّل حركة وحدة → حدّث الصفحة
-وتأكد إن الحركة ضلّت موجودة.
+🧑 **User:** sign in with Google → add one item → record one transaction →
+reload the page and confirm the transaction is still there.
 
-🤖 **الوكيل:** إذا المستخدم قال ما اشتغل، شوف *لو شي ما ضبط* تحت قبل ما تعدّل
-أي كود. أغلب الفشل هنا إعدادات، مش كود.
+🤖 **Agent:** if the user says it did not work, check *When something goes wrong*
+below before touching any code. Almost everything that fails here is
+configuration, not code.
 
 ---
 
-## 7. النشر (عشان يشتغل على الجوال)
+## 7. Deploy (so it works on your phone)
 
-على `localhost` بيشتغل، بس التطبيق مقصود يكون على جوالك.
+It runs on `localhost`, but this app is meant to live on your phone.
 
-🤖 **الوكيل**
+🤖 **Agent**
 
 ```bash
 npm run deploy      # build + hosting + rules
 ```
 
-🧑 **إنت**، بعد أول نشر — **خطوة لازمة:** Firebase console → Authentication →
-Settings → **Authorized domains** → Add domain → `<projectId>.web.app`.
-بدونها تسجيل الدخول بيفشل على الدومين المنشور (بس بيشتغل على localhost، وهذا
-اللي بيخلّيها محيّرة).
+🧑 **User**, after the first deploy — **this step is required:** Firebase console
+→ Authentication → Settings → **Authorized domains** → Add domain →
+`<projectId>.web.app`. Without it, sign-in fails on the deployed domain while
+still working on localhost, which is what makes it confusing.
 
-وبعدين من جوالك، افتح `https://<projectId>.web.app` و**أضفه للشاشة الرئيسية** —
-مش تجميل، وفي سبب تقني: [README → التثبيت على الجوال](README.md#التثبيت-على-الجوال).
-
----
-
-## 8. قراءة الفواتير (اختياري — تجاهله بالأول)
-
-التطبيق كامل بدونها: زر الكاميرا بيضل يرفق الصورة، بس ما بيقرأ منها. وإذا خلّيت
-`VITE_RECEIPT_URL` فاضي، الزر ما بيظهر أبداً.
-
-بتحتاج: حساب Cloudflare (مجاني) + مفتاح Anthropic API (بتدفع بالاستهلاك، ~٢ سنت
-للفاتورة). التفاصيل في [README](README.md#قراءة-الفواتير-اختياري).
-
-🤖 **الوكيل:** لا تبدأ هذه الخطوة إلا إذا المستخدم طلبها صراحةً. محتاجة حسابين
-جديدين ومفتاح مدفوع، ومش من الـ setup الأساسي.
+Then on your phone, open `https://<projectId>.web.app` and **add it to the home
+screen** — not cosmetic, and there is a technical reason:
+[README → Installing on a phone](README.md#installing-on-a-phone).
 
 ---
 
-## لو شي ما ضبط
+## 8. Receipt reading (optional — skip it at first)
 
-🤖 **الوكيل:** قابل اللي شافه المستخدم مع العمود الأول. أغلب هذه إعدادات، فلا
-تعدّل كود قبل ما تستبعدها.
+The app is complete without it: the camera button still attaches the photo, it
+just does not read anything off it. And if you leave `VITE_RECEIPT_URL` empty,
+the button never appears at all.
 
-| اللي بتشوفه | السبب | الحل |
+You need: a Cloudflare account (free) and an Anthropic API key (pay per use,
+~2¢ per receipt). Details in
+[README → Receipt reading](README.md#receipt-reading-optional).
+
+🤖 **Agent:** do not start this step unless the user explicitly asks for it. It
+needs two new accounts and a paid key, and it is not part of the core setup.
+
+---
+
+## When something goes wrong
+
+🤖 **Agent:** match what the user saw against the first column. Most of these are
+configuration, so rule them out before editing code.
+
+| What you see | Cause | Fix |
 |---|---|---|
-| شاشة فاضية + `permission-denied` بالـ console | القواعد ما انتشرت | `npm run rules` (الخطوة ٥) |
-| `Missing or insufficient permissions` بعد تسجيل دخول ناجح | إيميلك مش بـ `invitedEmails` | شوف الصف اللي بعده |
-| سجّلت دخول بس ما بتقرأ شي، والقواعد منشورة | البيت انشأ قبل ما تحطّ إيميلك بـ `VITE_ALLOWED_EMAILS` | من Firestore console: `households/<hid>` → ضيف إيميلك لمصفوفة `invitedEmails` بأحرف صغيرة |
-| `auth/unauthorized-domain` | الدومين المنشور مش معتمد | Authentication → Settings → Authorized domains → ضيف `<projectId>.web.app` (الخطوة ٧) |
-| `auth/configuration-not-found` | مزوّد Google مش مفعّل | Authentication → Sign-in method → Google → Enable (الخطوة ٣) |
-| `Firebase: Error (auth/invalid-api-key)` | `VITE_FB_API_KEY` ناقص أو مقصوص | انسخه من الـ console مرة تانية. وتأكد إنك أعدت تشغيل `npm run dev` — Vite بيقرأ `.env` بس عند الإقلاع |
-| عدّلت `.env` وما صار شي | نفس السبب | أوقف `npm run dev` وشغّله من جديد |
-| `firebase: command not found` | `firebase-tools` محلي مش عالمي | استعمل `npx firebase ...` مش `firebase ...` |
-| `HTTP Error: 403` وقت الـ deploy | داخل بحساب Google غلط، أو المشروع الغلط | `npx firebase logout && npx firebase login`، وبعدها `npx firebase use <projectId>` |
-| التطبيق قديم على الجوال بعد النشر | service worker ماسك النسخة القديمة | سكّر التطبيق المثبّت كامل وافتحه. التحديث بيوصل لحاله بالإقلاع اللي بعده |
-| زر المايك ما بيشتغل على iOS مثبّت | باگ WebKit، انحلّ بـ Safari 26 | استعمل مايك الكيبورد. التطبيق بيوجّهك لهناك لحاله |
-| زر الكاميرا ما ظاهر | `VITE_RECEIPT_URL` فاضي | مقصود. شوف الخطوة ٨ |
+| Empty screen + `permission-denied` in the console | rules were never deployed | `npm run rules` (Step 5) |
+| `Missing or insufficient permissions` after a successful sign-in | your email is not in `invitedEmails` | see the next row |
+| Signed in but reads nothing, and the rules *are* deployed | the household was created before your email was in `VITE_ALLOWED_EMAILS` | in the Firestore console: `households/<hid>` → add your email, lowercase, to the `invitedEmails` array |
+| `auth/unauthorized-domain` | the deployed domain is not authorised | Authentication → Settings → Authorized domains → add `<projectId>.web.app` (Step 7) |
+| `auth/configuration-not-found` | the Google provider is not enabled | Authentication → Sign-in method → Google → Enable (Step 3) |
+| `Firebase: Error (auth/invalid-api-key)` | `VITE_FB_API_KEY` is missing or truncated | copy it from the console again, and make sure you restarted `npm run dev` — Vite reads `.env` only at startup |
+| Edited `.env` and nothing changed | same cause | stop `npm run dev` and start it again |
+| `firebase: command not found` | `firebase-tools` is a local dependency, not global | use `npx firebase ...`, not `firebase ...` |
+| `HTTP Error: 403` while deploying | signed in as the wrong Google account, or pointed at the wrong project | `npx firebase logout && npx firebase login`, then `npx firebase use <projectId>` |
+| The phone shows an old version after deploying | the service worker is holding the old build | fully close the installed app and reopen it. The update lands on the next launch |
+| The mic button does nothing in the installed app on iOS | a WebKit bug, fixed in Safari 26 | use the keyboard's mic. The app points you there on its own |
+| No camera button | `VITE_RECEIPT_URL` is empty | intended. See Step 8 |
 
 ---
 
-## ملفات ما ترفعها أبداً
+## Files never to commit
 
-`.gitignore` بيغطّيهم، بس عشان تعرف ليش:
+`.gitignore` covers these, but so you know why:
 
-| الملف | ليش |
+| File | Why |
 |---|---|
-| `.env` | إعدادات مشروعك. مش سرّ بالمعنى الأمني، بس خاصة بك ومربكة لغيرك |
-| `.firebaserc` | بيوجّه `firebase deploy` لمشروع معيّن. منسوخ من `.firebaserc.example` ومحلّي |
-| `worker/.dev.vars` | **فيه مفتاح Anthropic.** هذا سرّ حقيقي |
-| `.certs/`, `dist/`, `node_modules/` | مولّدة |
+| `.env` | your project's config. Not secret in the security sense, but yours, and confusing to anyone else |
+| `.firebaserc` | points `firebase deploy` at a specific project. Copied from `.firebaserc.example`, stays local |
+| `worker/.dev.vars` | **contains the Anthropic key.** This one is a real secret |
+| `.certs/`, `dist/`, `node_modules/` | generated |

@@ -36,8 +36,9 @@ Vanilla JS, no framework. ES modules loaded straight by Vite.
 
 ## Invariants — breaking these breaks correctness
 
-These are decided, not accidental. The reasoning for each is in the *قرارات
-مقصودة* section of [README.md](README.md); read it before changing any of them.
+These are decided, not accidental. The reasoning for each is spelled out under
+[*Deliberate decisions*](README.md#deliberate-decisions) in the README; read it
+before changing any of them.
 
 1. **Balances are never stored, always derived** from transactions. A stored
    balance diverges from the truth after the first sync hiccup and then you
@@ -64,6 +65,9 @@ These are decided, not accidental. The reasoning for each is in the *قرارا�
 
 ## Language
 
-The UI is Levantine Arabic, and so is the README. Match the existing tone in
-user-facing strings — it is deliberately spoken, not formal. Code identifiers
-and comments are English.
+**The UI is Levantine Arabic. The docs are English.** Keep it that way.
+
+User-facing strings are deliberately spoken, not formal — match the tone of the
+ones already there. Code identifiers, comments, commit messages, and everything
+in `README.md`, `SETUP.md`, and this file are English, so that someone who does
+not read Arabic can still set the app up and work on it.
